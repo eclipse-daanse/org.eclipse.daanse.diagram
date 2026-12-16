@@ -13,6 +13,7 @@
 */
 package org.eclipse.daanse.diagram.core.svg;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
@@ -51,7 +52,7 @@ public final class SvgDoc {
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + root.render();
     }
 
-    public void writeTo(Path out) throws java.io.IOException {
+    public void writeTo(Path out) throws IOException {
         Files.createDirectories(out.toAbsolutePath().getParent());
         Files.writeString(out, render(),
                 StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);

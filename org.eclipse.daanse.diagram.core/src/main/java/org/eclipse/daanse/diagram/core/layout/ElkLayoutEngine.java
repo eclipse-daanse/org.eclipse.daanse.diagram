@@ -14,6 +14,7 @@
 package org.eclipse.daanse.diagram.core.layout;
 
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +30,7 @@ import org.eclipse.elk.core.RecursiveGraphLayoutEngine;
 import org.eclipse.elk.core.data.LayoutMetaDataService;
 import org.eclipse.elk.core.options.CoreOptions;
 import org.eclipse.elk.core.options.PortConstraints;
+import org.eclipse.elk.core.options.SizeConstraint;
 import org.eclipse.elk.core.util.BasicProgressMonitor;
 import org.eclipse.elk.graph.ElkBendPoint;
 import org.eclipse.elk.graph.ElkConnectableShape;
@@ -88,7 +90,7 @@ public final class ElkLayoutEngine {
             DEdge de = en.getKey();
             de.sections().clear();
             for (ElkEdge ee : en.getValue()) {
-                double[] off = absOrigin((ElkNode) ee.getContainingNode());
+                double[] off = absOrigin(ee.getContainingNode());
                 for (ElkEdgeSection s : ee.getSections()) {
                     DEdge.Section sec = new DEdge.Section();
                     sec.startX = s.getStartX() + off[0];
@@ -112,7 +114,7 @@ public final class ElkLayoutEngine {
         // for each hyperedge, so the renderer draws one continuous blue line
         // across the invisible junction node.
         for (Trunk t : trunks) {
-            double[] off = absOrigin((ElkNode) t.junction.getParent());
+            double[] off = absOrigin(t.junction.getParent());
             double wx = t.junction.getX() + t.west.getX() + t.west.getWidth() + off[0];
             double wy = t.junction.getY() + t.west.getY() + t.west.getHeight() / 2 + off[1];
             double ex = t.junction.getX() + t.east.getX() + off[0];
@@ -148,7 +150,7 @@ public final class ElkLayoutEngine {
         // Nodes with children need a hint to ELK that their size is locked.
         if (d.isSizeFixed()) {
             en.setProperty(CoreOptions.NODE_SIZE_CONSTRAINTS,
-                    java.util.EnumSet.noneOf(org.eclipse.elk.core.options.SizeConstraint.class));
+                    EnumSet.noneOf(SizeConstraint.class));
         }
 
         for (DPort p : d.ports()) {
@@ -252,7 +254,7 @@ public final class ElkLayoutEngine {
         junction.setIdentifier(id);
         junction.setDimensions(jW, jH);
         junction.setProperty(CoreOptions.NODE_SIZE_CONSTRAINTS,
-                java.util.EnumSet.noneOf(org.eclipse.elk.core.options.SizeConstraint.class));
+                EnumSet.noneOf(SizeConstraint.class));
         junction.setProperty(CoreOptions.PORT_CONSTRAINTS, PortConstraints.FIXED_POS);
         ElkPort w = ElkGraphUtil.createPort(junction);
         w.setIdentifier(id + "_w");
@@ -311,10 +313,10 @@ public final class ElkLayoutEngine {
 
     private ElkNode containerOf(ElkConnectableShape s) {
         if (s instanceof ElkPort p) {
-            return (ElkNode) p.getParent().getParent();
+            return p.getParent().getParent();
         }
         ElkNode n = (ElkNode) s;
-        return n.getParent() != null ? (ElkNode) n.getParent() : n;
+        return n.getParent() != null ? n.getParent() : n;
     }
 
     private ElkNode lcaOf(ElkNode a, ElkNode b) {
@@ -333,7 +335,7 @@ public final class ElkLayoutEngine {
     private double[] absOrigin(ElkNode n) {
         double x = 0, y = 0;
         for (ElkNode cur = n; cur != null && cur.getParent() != null;
-                cur = (ElkNode) cur.getParent()) {
+                cur = cur.getParent()) {
             x += cur.getX();
             y += cur.getY();
         }
@@ -342,7 +344,7 @@ public final class ElkLayoutEngine {
 
     private List<ElkNode> ancestors(ElkNode n) {
         List<ElkNode> out = new ArrayList<>();
-        for (ElkNode cur = n; cur != null; cur = (ElkNode) cur.getParent()) {
+        for (ElkNode cur = n; cur != null; cur = cur.getParent()) {
             out.add(cur);
         }
         return out;

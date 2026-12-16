@@ -16,6 +16,7 @@ package org.eclipse.daanse.diagram.core.svg;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -131,7 +132,7 @@ public final class SvgElem {
         if (v == (long) v) {
             return Long.toString((long) v);
         }
-        return String.format(java.util.Locale.ROOT, "%.2f", v);
+        return String.format(Locale.ROOT, "%.2f", v);
     }
 
     private record Raw(String xml) {}
