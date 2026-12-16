@@ -287,7 +287,6 @@ public final class SvgRenderer {
             dx = 1;
         }
         double ux = dx / m, uy = dy / m;
-        double px = -uy, py = ux;
 
         // Pill dimensions scale with the 10px text so one-character and
         // longer values like "0..1" both stay comfortably framed.
